@@ -31,12 +31,12 @@ export const statusLabels: Record<string, string> = {
 };
 
 export const statusColors: Record<string, string> = {
-  PENDING: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-  CONFIRMED: 'bg-blue-500/10 text-blue-700 dark:text-blue-400',
-  PROCESSING: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400',
-  SHIPPING: 'bg-violet-500/10 text-violet-700 dark:text-violet-400',
-  DELIVERED: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-  CANCELLED: 'bg-red-500/10 text-red-700 dark:text-red-400',
+  PENDING: 'bg-amber-500/10 text-amber-700',
+  CONFIRMED: 'bg-blue-500/10 text-blue-700',
+  PROCESSING: 'bg-indigo-500/10 text-indigo-700',
+  SHIPPING: 'bg-violet-500/10 text-violet-700',
+  DELIVERED: 'bg-emerald-500/10 text-emerald-700',
+  CANCELLED: 'bg-red-500/10 text-red-700',
 };
 
 export const statusDotColors: Record<string, string> = {

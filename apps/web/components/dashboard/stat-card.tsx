@@ -26,7 +26,7 @@ export default function StatCard({
           <Icon
             className={cn(
               'size-4 text-muted-foreground',
-              tone === 'warning' && 'text-amber-600 dark:text-amber-400',
+              tone === 'warning' && 'text-amber-600',
               tone === 'danger' && 'text-destructive',
             )}
             aria-hidden

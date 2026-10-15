@@ -136,9 +136,9 @@ export default function ProductCard({
             className={cn(
               'text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 border',
               product.totalStock === 0
-                ? 'bg-red-500/10 text-red-700 border-transparent dark:text-red-400'
+                ? 'bg-red-500/10 text-red-700 border-transparent'
                 : product.totalStock <= 10
-                  ? 'bg-amber-500/10 text-amber-700 border-transparent dark:text-amber-400'
+                  ? 'bg-amber-500/10 text-amber-700 border-transparent'
                   : 'bg-muted text-muted-foreground border-transparent',
             )}
           >
