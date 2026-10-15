@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -11,6 +12,10 @@ import {
 } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import DownloadAppButton from '@/components/download-app-button';
+// Ảnh chụp shop demo trong seed (scratchpad pw/shoot-demo-storefront.mjs); chụp lại khi giao diện storefront đổi nhiều
+import demoStorefront from './_landing/demo-storefront.webp';
+
+const DEMO_SHOP_PATH = '/shop/lumiere';
 
 // Chỉ nói những gì MarketUp làm được (xem docs/product-spec.md)
 const STEPS = [
@@ -74,7 +79,7 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <section className="container mx-auto px-4 py-20 sm:py-28">
+        <section className="container mx-auto grid items-center gap-12 px-4 py-16 sm:py-20 lg:grid-cols-2 lg:py-24">
           <div className="max-w-2xl">
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
               An online shop for your small business
@@ -91,6 +96,32 @@ export default function LandingPage() {
               <DownloadAppButton />
             </div>
           </div>
+
+          {/* Cho người bán thấy ngay shop của họ sẽ trông thế nào: storefront thật của shop demo */}
+          <figure className="space-y-3">
+            <Link
+              href={DEMO_SHOP_PATH}
+              className="block overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow outline-none hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <Image
+                src={demoStorefront}
+                alt="The storefront of Lumière, a demo clothing shop: shop name, rating, contact details and products with prices"
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                placeholder="blur"
+                preload
+                className="h-auto w-full"
+              />
+            </Link>
+            <figcaption className="text-sm text-muted-foreground">
+              Lumière is a demo shop made with MarketUp.{' '}
+              <Link
+                href={DEMO_SHOP_PATH}
+                className="font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                Have a look around
+              </Link>
+            </figcaption>
+          </figure>
         </section>
 
         <section className="border-y bg-card">
