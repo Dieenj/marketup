@@ -53,8 +53,6 @@ Mọi biến nằm trong một file `.env` ở thư mục gốc. API và các sc
 | `NEXT_PUBLIC_API_URL` | URL của API, có hoặc không có hậu tố `/api`. Mặc định `http://localhost:3001/api`. Được nhúng lúc build và dùng cho CSP |
 | `NEXT_PUBLIC_APP_URL` | URL gốc cho metadata/Open Graph. Trên Vercel tự lấy từ `VERCEL_PROJECT_PRODUCTION_URL` nếu không đặt                    |
 
-Các biến `STRIPE_*` trong `.env.example` chưa được code dùng đến.
-
 Không bao giờ commit `.env` (đã có trong `.gitignore`).
 
 ## 4. Dữ liệu mẫu

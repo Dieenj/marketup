@@ -189,7 +189,7 @@ Production gửi qua Brevo (API HTTPS); máy local có thể dùng SMTP. Nếu c
 
 ### Ngoài phạm vi hiện tại
 
-- Thanh toán online. Dependency `stripe` và biến môi trường mẫu có sẵn nhưng chưa có code tích hợp.
+- Thanh toán online (chưa có code tích hợp).
 - Phí vận chuyển, mã giảm giá.
 - Tính năng cho vai trò `ADMIN`.
 
