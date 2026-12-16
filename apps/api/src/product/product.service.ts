@@ -47,26 +47,28 @@ export class ProductService {
     // Chỉ upload sau khi dữ liệu hợp lệ → không để lại ảnh mồ côi trên Cloudinary
     const imageUrls = await this.uploadImages(images);
 
-    const product = await this.prisma.product.create({
-      data: {
-        ...productData,
-        categoryId: productData.categoryId || null,
-        shopId,
-        imageUrl: imageUrls[0] || null, // Lấy ảnh đầu tiên làm ảnh đại diện chính
-        images: imageUrls,
-        attributes: { create: derived.attributes },
-        variants: {
-          create: variants.map((v, i) => ({
-            ...derived.variants[i],
-            price: v.price,
-            comparePrice: v.comparePrice ?? null,
-            stock: v.stock,
-            sku: v.sku ?? null,
-          })),
+    const product = await this.discardUploadsOnError(imageUrls, () =>
+      this.prisma.product.create({
+        data: {
+          ...productData,
+          categoryId: productData.categoryId || null,
+          shopId,
+          imageUrl: imageUrls[0] || null, // Lấy ảnh đầu tiên làm ảnh đại diện chính
+          images: imageUrls,
+          attributes: { create: derived.attributes },
+          variants: {
+            create: variants.map((v, i) => ({
+              ...derived.variants[i],
+              price: v.price,
+              comparePrice: v.comparePrice ?? null,
+              stock: v.stock,
+              sku: v.sku ?? null,
+            })),
+          },
         },
-      },
-      include: { attributes: true, variants: true, category: true },
-    });
+        include: { attributes: true, variants: true, category: true },
+      }),
+    );
 
     return this.addTotalStock(product);
   }
@@ -144,54 +146,63 @@ export class ProductService {
         : {};
 
     // Một transaction: lỗi giữa chừng không để lại sản phẩm nửa cũ nửa mới
-    const updated = await this.prisma.$transaction(async (tx) => {
-      if (variants && derived) {
-        // Thuộc tính luôn dựng lại từ biến thể
-        await tx.productAttribute.deleteMany({ where: { productId: id } });
-        if (derived.attributes.length > 0) {
-          await tx.productAttribute.createMany({
-            data: derived.attributes.map((a) => ({ ...a, productId: id })),
-          });
-        }
-
-        // Biến thể có trong DB nhưng không còn trong danh sách gửi lên → xoá
-        // (OrderItem giữ snapshot nhãn/giá; variantId tự về null)
-        const keptIds = variants
-          .map((v) => v.id)
-          .filter((v): v is string => !!v);
-        await tx.productVariant.deleteMany({
-          where: { productId: id, id: { notIn: keptIds } },
-        });
-        for (const [i, v] of variants.entries()) {
-          const data = {
-            ...derived.variants[i],
-            price: v.price,
-            comparePrice: v.comparePrice ?? null,
-            stock: v.stock,
-            sku: v.sku ?? null,
-          };
-          if (v.id) {
-            await tx.productVariant.update({ where: { id: v.id }, data });
-          } else {
-            await tx.productVariant.create({
-              data: { ...data, productId: id },
+    const updated = await this.discardUploadsOnError(newImageUrls, () =>
+      this.prisma.$transaction(async (tx) => {
+        if (variants && derived) {
+          // Thuộc tính luôn dựng lại từ biến thể
+          await tx.productAttribute.deleteMany({ where: { productId: id } });
+          if (derived.attributes.length > 0) {
+            await tx.productAttribute.createMany({
+              data: derived.attributes.map((a) => ({ ...a, productId: id })),
             });
           }
-        }
-      }
 
-      return tx.product.update({
-        where: { id },
-        data: {
-          ...productData,
-          ...(productData.categoryId !== undefined && {
-            categoryId: productData.categoryId || null,
-          }),
-          ...imageData,
-        },
-        include: { attributes: true, variants: true, category: true },
-      });
-    });
+          // Biến thể có trong DB nhưng không còn trong danh sách gửi lên → xoá
+          // (OrderItem giữ snapshot nhãn/giá; variantId tự về null)
+          const keptIds = variants
+            .map((v) => v.id)
+            .filter((v): v is string => !!v);
+          await tx.productVariant.deleteMany({
+            where: { productId: id, id: { notIn: keptIds } },
+          });
+          for (const [i, v] of variants.entries()) {
+            const data = {
+              ...derived.variants[i],
+              price: v.price,
+              comparePrice: v.comparePrice ?? null,
+              stock: v.stock,
+              sku: v.sku ?? null,
+            };
+            if (v.id) {
+              await tx.productVariant.update({ where: { id: v.id }, data });
+            } else {
+              await tx.productVariant.create({
+                data: { ...data, productId: id },
+              });
+            }
+          }
+        }
+
+        return tx.product.update({
+          where: { id },
+          data: {
+            ...productData,
+            ...(productData.categoryId !== undefined && {
+              categoryId: productData.categoryId || null,
+            }),
+            ...imageData,
+          },
+          include: { attributes: true, variants: true, category: true },
+        });
+      }),
+    );
+
+    if (newImageUrls.length > 0) {
+      await this.deleteUnusedImages(
+        [product.imageUrl, ...product.images],
+        newImageUrls,
+      );
+    }
 
     return this.addTotalStock(updated);
   }
@@ -218,8 +229,10 @@ export class ProductService {
       });
     }
 
-    // Hard delete: Sản phẩm chưa có đơn hàng nào, xóa thẳng
-    return this.prisma.product.delete({ where: { id } });
+    // Hard delete: Sản phẩm chưa có đơn hàng nào (không đơn nào giữ ảnh của nó), xóa thẳng cả ảnh
+    const deleted = await this.prisma.product.delete({ where: { id } });
+    this.cloudinary.deleteImages([product.imageUrl, ...product.images]);
+    return deleted;
   }
 
   // categoryId rỗng = không có danh mục; có giá trị thì phải là danh mục của chính shop này
@@ -234,6 +247,44 @@ export class ProductService {
     });
     if (!category)
       throw new BadRequestException('Category not found in this shop');
+  }
+
+  // Lưu thất bại sau khi đã upload (dữ liệu sai, lỗi DB) → xoá ảnh vừa upload để không thành ảnh mồ côi
+  private async discardUploadsOnError<T>(
+    uploadedUrls: string[],
+    save: () => Promise<T>,
+  ): Promise<T> {
+    try {
+      return await save();
+    } catch (error) {
+      this.cloudinary.deleteImages(uploadedUrls);
+      throw error;
+    }
+  }
+
+  // Ảnh cũ bị thay: xoá, trừ ảnh vẫn còn dùng hoặc đơn hàng nào đó đã chụp lại (OrderItem.productImage)
+  // — lịch sử đơn phải giữ đúng ảnh lúc mua
+  private async deleteUnusedImages(
+    oldUrls: (string | null)[],
+    keptUrls: string[],
+  ) {
+    const candidates = [
+      ...new Set(
+        oldUrls.filter(
+          (url): url is string => !!url && !keptUrls.includes(url),
+        ),
+      ),
+    ];
+    if (candidates.length === 0) return;
+    const inOrders = await this.prisma.orderItem.findMany({
+      where: { productImage: { in: candidates } },
+      select: { productImage: true },
+      distinct: ['productImage'],
+    });
+    const referenced = new Set(inOrders.map((item) => item.productImage));
+    this.cloudinary.deleteImages(
+      candidates.filter((url) => !referenced.has(url)),
+    );
   }
 
   private async uploadImages(images?: Express.Multer.File[]) {

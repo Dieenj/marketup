@@ -11,6 +11,7 @@ import { UpdateShopDto } from './dto/update-shop.dto';
 import { Prisma } from '@prisma/client';
 import { ConfigService } from '@nestjs/config';
 import { isOwnCloudinaryImage } from '../common/cloudinary-url';
+import { CloudinaryProvider } from '../upload/cloudinary.provider';
 
 // Thông tin shop công khai trên storefront (không có ownerId, trạng thái nội bộ)
 const PUBLIC_SHOP_SELECT = {
@@ -35,6 +36,7 @@ export class ShopService {
   constructor(
     private prisma: PrismaService,
     private config: ConfigService,
+    private cloudinary: CloudinaryProvider,
   ) {}
 
   async create(userId: string, dto: CreateShopDto) {
@@ -101,10 +103,20 @@ export class ShopService {
 
     this.assertOwnImages(dto);
 
-    return this.prisma.shop.update({
+    const updated = await this.prisma.shop.update({
       where: { id: shopId },
       data: dto,
     });
+
+    // Logo/banner đã thay hoặc gỡ → xoá ảnh cũ (không đơn hàng nào giữ ảnh của shop)
+    this.cloudinary.deleteImages(
+      (['bannerUrl', 'logoUrl'] as const)
+        .filter(
+          (field) => dto[field] !== undefined && dto[field] !== shop[field],
+        )
+        .map((field) => shop[field]),
+    );
+    return updated;
   }
 
   // Chuỗi rỗng = xoá ảnh; còn lại phải là ảnh đã upload qua POST /upload/image

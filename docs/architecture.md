@@ -83,6 +83,7 @@ Quy ước giao diện:
 ### 3.5 Ảnh
 
 - Ảnh người bán upload nằm trên Cloudinary; ảnh mẫu trong seed lấy từ Unsplash.
+- Ảnh không còn dùng được xoá khỏi Cloudinary ở nền (`CloudinaryProvider.deleteImages`): ảnh sản phẩm bị thay (trừ ảnh mà đơn hàng nào đó đã chụp lại trong `OrderItem.productImage`), ảnh của sản phẩm bị xoá hẳn, logo/banner cũ, và ảnh vừa upload khi lưu thất bại. Chỉ ảnh nằm trong `CLOUDINARY_FOLDER` của môi trường đó mới bị xoá. Ảnh upload qua `POST /upload/image` mà người bán không lưu thì vẫn còn lại.
 - `components/remote-image.tsx` dùng loader riêng (`lib/image-loader.ts`) để resize bằng CDN của chính nguồn ảnh: Cloudinary chèn `f_auto,q_auto,w_<width>`, Unsplash dùng tham số `w`, `q`, `auto=format`. Cách này không dùng Image Optimization của Vercel (bị giới hạn và tính phí theo ảnh). Nguồn ảnh khác thì hiển thị nguyên bản.
 
 ### 3.6 Header bảo mật

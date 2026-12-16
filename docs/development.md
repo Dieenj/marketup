@@ -84,7 +84,7 @@ Cùng với danh mục, sản phẩm có biến thể (ảnh từ Unsplash), đ�
 | `pnpm build`                                                     | Build toàn bộ                            |
 | `pnpm exec prettier --check "**/*.{ts,tsx,js,jsx,json,md,yaml}"` | Kiểm tra format giống CI                 |
 
-CI chạy đúng các bước này, nên chạy chúng trước khi push. Unit test tập trung vào phần luật nghiệp vụ thuần: chuyển trạng thái đơn, hạn đánh giá, che tên, mã đơn, mã đăng nhập, doanh thu theo ngày VN, URL Cloudinary, kiểm tra env.
+CI chạy đúng các bước này, nên chạy chúng trước khi push. Unit test tập trung vào phần luật nghiệp vụ thuần: chuyển trạng thái đơn, hạn đánh giá, che tên, mã đơn, mã đăng nhập, doanh thu theo ngày VN, URL Cloudinary và việc dọn ảnh cũ, kiểm tra env.
 
 ## 7. Lỗi hay gặp
 
