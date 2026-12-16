@@ -76,15 +76,16 @@ Cùng với danh mục, sản phẩm có biến thể (ảnh từ Unsplash), đ�
 
 ## 6. Kiểm tra code
 
-| Lệnh                                                             | Việc                                     |
-| ---------------------------------------------------------------- | ---------------------------------------- |
-| `pnpm lint`                                                      | ESLint cho cả hai app                    |
-| `pnpm type-check`                                                | TypeScript (web chạy kèm `next typegen`) |
-| `pnpm test`                                                      | Unit test Jest của API (`*.spec.ts`)     |
-| `pnpm build`                                                     | Build toàn bộ                            |
-| `pnpm exec prettier --check "**/*.{ts,tsx,js,jsx,json,md,yaml}"` | Kiểm tra format giống CI                 |
+| Lệnh                                                             | Việc                                                                                |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `pnpm lint`                                                      | ESLint cho cả hai app                                                               |
+| `pnpm type-check`                                                | TypeScript (web chạy kèm `next typegen`)                                            |
+| `pnpm test`                                                      | Unit test Jest của API (`*.spec.ts`)                                                |
+| `pnpm e2e`                                                       | Test E2E Playwright trên API + web đang chạy, xem [apps/e2e](../apps/e2e/README.md) |
+| `pnpm build`                                                     | Build toàn bộ                                                                       |
+| `pnpm exec prettier --check "**/*.{ts,tsx,js,jsx,json,md,yaml}"` | Kiểm tra format giống CI                                                            |
 
-CI chạy đúng các bước này, nên chạy chúng trước khi push. Unit test tập trung vào phần luật nghiệp vụ thuần: chuyển trạng thái đơn, hạn đánh giá, che tên, mã đơn, mã đăng nhập, doanh thu theo ngày VN, URL Cloudinary và việc dọn ảnh cũ, kiểm tra env.
+CI chạy đúng các bước này (E2E chạy trên Postgres riêng của CI, seed mới mỗi lần), nên chạy chúng trước khi push. Unit test tập trung vào phần luật nghiệp vụ thuần: chuyển trạng thái đơn, hạn đánh giá, che tên, mã đơn, mã đăng nhập, doanh thu theo ngày VN, URL Cloudinary và việc dọn ảnh cũ, kiểm tra env.
 
 ## 7. Lỗi hay gặp
 

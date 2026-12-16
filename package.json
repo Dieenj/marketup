@@ -11,6 +11,7 @@
     "lint": "turbo run lint",
     "type-check": "turbo run type-check",
     "test": "turbo run test",
+    "e2e": "pnpm --filter e2e e2e",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yaml}\"",
     "db:generate": "turbo run db:generate --filter=@marketup/database",
     "db:migrate": "turbo run db:migrate --filter=@marketup/database",
