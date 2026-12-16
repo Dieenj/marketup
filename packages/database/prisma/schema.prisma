@@ -136,6 +136,8 @@ model Product {
   variants    ProductVariant[]
   reviews     Review[]
 
+  // Postgres không tự đánh index cho khoá ngoại: storefront và dashboard lọc sản phẩm theo shop
+  @@index([shopId])
   @@map("products")
 }
 
@@ -203,6 +205,10 @@ model OrderItem {
   variantId        String?
   review           Review?
 
+  // Danh sách đơn nạp items theo orderId; xoá sản phẩm/biến thể kiểm tra đơn theo productId/variantId
+  @@index([orderId])
+  @@index([productId])
+  @@index([variantId])
   @@map("order_items")
 }
 
@@ -215,6 +221,7 @@ model ProductAttribute {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   productId String
 
+  @@index([productId])
   @@map("product_attributes")
 }
 
@@ -233,6 +240,7 @@ model ProductVariant {
   productId  String
   orderItems OrderItem[]
 
+  @@index([productId])
   @@map("product_variants")
 }
 

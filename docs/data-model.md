@@ -112,7 +112,11 @@ Mã cũ hơn 24 giờ được xoá mỗi khi có yêu cầu mã mới. Index `(
 | `CancelActor`  | `BUYER`, `SELLER`                                                                                                                                  |
 | `CancelReason` | `CHANGED_MIND`, `WRONG_DETAILS`, `FOUND_BETTER_PRICE` (người mua); `OUT_OF_STOCK`, `BUYER_UNREACHABLE`, `DELIVERY_FAILED` (shop); `OTHER` (cả hai) |
 
-## 4. Thay đổi schema
+## 4. Index
+
+Postgres không tự tạo index cho khoá ngoại. Ngoài các index nêu ở trên, mọi khoá ngoại dùng để lọc hoặc nạp quan hệ đều có index riêng: `products(shopId)`, `product_variants(productId)`, `product_attributes(productId)`, `order_items(orderId)`, `order_items(productId)`, `order_items(variantId)`. Thêm khoá ngoại mới thì thêm `@@index` cho nó.
+
+## 5. Thay đổi schema
 
 1. Sửa `schema.prisma`.
 2. `pnpm run db:migrate` (`prisma migrate dev`) để tạo migration mới trong `migrations/` và áp dụng vào DB local.
