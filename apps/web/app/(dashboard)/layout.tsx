@@ -1,7 +1,7 @@
 'use client';
 
 import Sidebar from '@/components/dashboard/sidebar';
-import { useAuthStore } from '@/hooks/use-auth';
+import { useAuthStore, useSellerSignOut } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useHydrated } from '@/hooks/use-hydrated';
@@ -10,10 +10,11 @@ import { Button } from '@/components/ui/button';
 import DashboardContentSkeleton from '@/components/dashboard/dashboard-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMyShop } from '@/hooks/use-my-shop';
-import { getErrorStatus } from '@/lib/api-client';
+import { getErrorStatus, onSellerUnauthorized } from '@/lib/api-client';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, logout } = useAuthStore();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const signOut = useSellerSignOut();
   const router = useRouter();
   // Chờ hydrate xong để đọc trạng thái đăng nhập đã lưu trong localStorage
   const mounted = useHydrated();
@@ -33,17 +34,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   } = useMyShop({ enabled: mounted });
   const shopErrorStatus = getErrorStatus(shopError);
 
+  // Token hết hạn/không hợp lệ ở bất kỳ request nào của dashboard (kể cả my-shop) → đăng xuất
+  useEffect(() => onSellerUnauthorized(signOut), [signOut]);
+
   useEffect(() => {
-    if (!mounted || !isAuthenticated || !shopError) return;
-    if (shopErrorStatus === 404) {
-      // Chưa có shop → tạo shop
-      router.push('/setup');
-    } else if (shopErrorStatus === 401) {
-      // Token hết hạn/không hợp lệ → đăng xuất, tải lại trang để xoá cache
-      logout();
-      window.location.href = '/login';
-    }
-  }, [mounted, isAuthenticated, shopError, shopErrorStatus, router, logout]);
+    // Chưa có shop → tạo shop
+    if (mounted && isAuthenticated && shopErrorStatus === 404) router.push('/setup');
+  }, [mounted, isAuthenticated, shopErrorStatus, router]);
 
   // Khung (sidebar + header) luôn hiện ngay; chỉ vùng nội dung đổi giữa skeleton / lỗi / trang thật
   const isReady = mounted && isAuthenticated && !!shop;

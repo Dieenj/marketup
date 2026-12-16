@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useAuthStore } from '@/hooks/use-auth';
+import { useAuthStore, useSellerSignOut } from '@/hooks/use-auth';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMyShop } from '@/hooks/use-my-shop';
 import { useHydrated } from '@/hooks/use-hydrated';
@@ -47,7 +47,8 @@ export default function Sidebar({
   onClose?: () => void;
 }) {
   const pathname = usePathname();
-  const { logout, user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const signOut = useSellerSignOut();
   // Sidebar được render ngay từ server (khung dashboard hiện tức thì), nên dữ liệu chỉ có ở trình duyệt —
   // độ rộng đã lưu và thông tin người dùng — chỉ dùng sau khi hydrate để không lệch hydration
   const hydrated = useHydrated();
@@ -212,10 +213,7 @@ export default function Sidebar({
           </div>
           <button
             className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-sidebar-foreground/50 hover:bg-red-500/10 hover:text-red-400 transition-all"
-            onClick={() => {
-              logout();
-              window.location.href = '/login';
-            }}
+            onClick={signOut}
           >
             <LogOut className="h-4.5 w-4.5 shrink-0" />
             <span>Log out</span>

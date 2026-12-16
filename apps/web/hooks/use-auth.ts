@@ -1,3 +1,6 @@
+import { useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -30,3 +33,16 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+
+// Đăng xuất người bán (nút Log out, hoặc token hết hạn/không hợp lệ giữa phiên).
+// Xoá token trước để các trang dashboard thôi render, rồi xoá cache để dữ liệu shop cũ
+// không còn khi người khác đăng nhập trên cùng máy — không cần tải lại cả trang.
+export function useSellerSignOut() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  return useCallback(() => {
+    useAuthStore.getState().logout();
+    queryClient.clear();
+    router.replace('/login');
+  }, [router, queryClient]);
+}

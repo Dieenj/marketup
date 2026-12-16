@@ -14,6 +14,12 @@ const api = axios.create({
   },
 });
 
+declare module 'axios' {
+  interface InternalAxiosRequestConfig {
+    sellerAuth?: boolean; // request mang token seller do interceptor bên dưới gắn
+  }
+}
+
 // Gắn token seller vào request — trừ khi request đã tự gửi token (API người mua: lib/buyer-api.ts)
 api.interceptors.request.use(
   (config) => {
@@ -24,6 +30,7 @@ api.interceptors.request.use(
 
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
+        config.sellerAuth = true;
       }
     }
 
@@ -37,6 +44,25 @@ api.interceptors.request.use(
   },
   (error) => Promise.reject(error),
 );
+
+// Token seller hết hạn (JWT_EXPIRES_IN) hoặc không còn hợp lệ: bất kỳ request nào của dashboard nhận 401
+// thì báo cho dashboard để đăng xuất, thay vì để từng trang hiện lỗi riêng.
+// Request của người mua tự gắn token riêng nên không bao giờ kích hoạt việc này.
+const sellerUnauthorizedListeners = new Set<() => void>();
+
+export function onSellerUnauthorized(listener: () => void) {
+  sellerUnauthorizedListeners.add(listener);
+  return () => {
+    sellerUnauthorizedListeners.delete(listener);
+  };
+}
+
+api.interceptors.response.use(undefined, (error) => {
+  if (axios.isAxiosError(error) && error.response?.status === 401 && error.config?.sellerAuth) {
+    sellerUnauthorizedListeners.forEach((listener) => listener());
+  }
+  return Promise.reject(error);
+});
 
 // Lỗi kiểm tra do client chủ động ném, message viết sẵn để hiển thị cho người dùng
 export class UserFacingError extends Error {}
