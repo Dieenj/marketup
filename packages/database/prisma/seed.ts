@@ -44,6 +44,8 @@ async function main() {
       contactEmail: 'hello@lumiere.store',
       contactPhone: '+84 90 123 4567',
       address: '12 Đồng Khởi, Quận 1, TP. Hồ Chí Minh',
+      primaryColor: '#7a5541',
+      bannerUrl: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600',
       ownerId: alice.id,
     },
   });
@@ -307,31 +309,31 @@ async function main() {
     },
   });
 
-  // Sản phẩm 5 — Túi Tote vải Canvas
-  const canvasTote = await prisma.product.create({
+  // Sản phẩm 5 — Balo da
+  const backpack = await prisma.product.create({
     data: {
-      name: 'Canvas Structured Tote',
+      name: 'Leather City Backpack',
       description:
-        'A roomy, structured tote crafted from heavyweight washed canvas. Features a zip closure, interior pocket, and reinforced handles.',
+        'An everyday backpack in soft full-grain leather. Padded laptop sleeve, zip front pocket and adjustable straps.',
       shopId: lumiere.id,
       categoryId: catBags.id,
       isVisible: true,
-      imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600',
+      imageUrl: 'https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=600',
       attributes: {
-        create: [{ name: 'Color', options: ['Natural', 'Black', 'Forest Green'] }],
+        create: [{ name: 'Color', options: ['Cognac', 'Black', 'Olive'] }],
       },
       variants: {
         create: [
           {
-            label: 'Color: Natural',
-            options: { Color: 'Natural' },
+            label: 'Color: Cognac',
+            options: { Color: 'Cognac' },
             price: 78.0,
             stock: 25,
           },
           { label: 'Color: Black', options: { Color: 'Black' }, price: 78.0, stock: 30 },
           {
-            label: 'Color: Forest Green',
-            options: { Color: 'Forest Green' },
+            label: 'Color: Olive',
+            options: { Color: 'Olive' },
             price: 78.0,
             stock: 12,
           },
@@ -524,6 +526,8 @@ async function main() {
       contactEmail: 'support@volttech.shop',
       contactPhone: '+84 98 765 4321',
       address: '45 Cầu Giấy, Hà Nội',
+      primaryColor: '#1d4ed8',
+      bannerUrl: 'https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=1600',
       ownerId: ben.id,
     },
   });
@@ -866,7 +870,7 @@ async function main() {
   // ─── ĐƠN HÀNG — Cửa hàng Lumière ──────────────────────────────────────────────────────
   const linenShirtV = linenShirt.variants.find((v) => v.label === 'Size: M / Color: Sand')!;
   const trousersV = trousers.variants.find((v) => v.label === 'Size: S / Color: Black')!;
-  const toteV = canvasTote.variants.find((v) => v.label === 'Color: Black')!;
+  const backpackV = backpack.variants.find((v) => v.label === 'Color: Black')!;
   const sweaterV = merinoSweater.variants.find((v) => v.label === 'Size: M / Color: Oatmeal')!;
   const trenchV = trenchCoat.variants.find((v) => v.label === 'Size: M / Color: Sand')!;
 
@@ -932,11 +936,11 @@ async function main() {
           {
             quantity: 1,
             priceAtPurchase: 78.0,
-            productName: canvasTote.name,
-            productImage: canvasTote.imageUrl,
-            variantLabel: toteV.label,
-            productId: canvasTote.id,
-            variantId: toteV.id,
+            productName: backpack.name,
+            productImage: backpack.imageUrl,
+            variantLabel: backpackV.label,
+            productId: backpack.id,
+            variantId: backpackV.id,
           },
         ],
       },
@@ -1349,13 +1353,13 @@ async function main() {
   });
   await reviewedOrder({
     shopId: lumiere.id,
-    product: canvasTote,
+    product: backpack,
     buyerName: 'Ngọc Anh',
     maskedName: 'N***h',
     buyerEmail: 'ngocanh@gmail.com',
     rating: 5,
     comment:
-      'Túi đẹp, vải dày dặn, khoá zip chắc chắn. Mua về dùng đi làm hàng ngày rất tiện. Đóng gói cẩn thận, giao hàng nhanh!',
+      'Balo da mềm, đựng vừa laptop 14 inch, khoá zip chắc chắn. Mua về dùng đi làm hàng ngày rất tiện. Đóng gói cẩn thận, giao hàng nhanh!',
     deliveredDaysAgo: 15,
   });
   await reviewedOrder({
