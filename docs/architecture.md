@@ -92,7 +92,7 @@ Quy ước giao diện:
 
 ### 3.7 App di động (Capacitor)
 
-`capacitor.config.ts` cấu hình app `vn.marketup.app` là một WebView trỏ thẳng tới bản web production (`server.url`). Thư mục `www/` chỉ là trang giữ chỗ bắt buộc của Capacitor. App luôn chạy bản web mới nhất, không cần build tĩnh. Hai thư mục native `android/` và `ios/` không được commit.
+`capacitor.config.ts` cấu hình app `vn.marketup.app` là một WebView trỏ thẳng tới bản web production (`server.url`). Thư mục `www/` chỉ là trang giữ chỗ bắt buộc của Capacitor. App luôn chạy bản web mới nhất, không cần build tĩnh. Thư mục `android/` có trong repo (build APK bằng Android Studio; sau khi nâng phiên bản Capacitor chạy `npx cap sync android` rồi commit thay đổi trong đó). Chưa có `ios/`.
 
 ## 4. Backend (`apps/api`)
 
