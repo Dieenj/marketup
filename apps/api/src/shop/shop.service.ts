@@ -101,7 +101,7 @@ export class ShopService {
       throw new ForbiddenException('Only the owner can update the shop');
     }
 
-    this.assertOwnImages(dto);
+    this.assertOwnImages(dto, shop);
 
     const updated = await this.prisma.shop.update({
       where: { id: shopId },
@@ -119,12 +119,20 @@ export class ShopService {
     return updated;
   }
 
-  // Chuỗi rỗng = xoá ảnh; còn lại phải là ảnh đã upload qua POST /upload/image
-  private assertOwnImages(dto: UpdateShopDto) {
+  // Chuỗi rỗng = xoá ảnh; ảnh mới phải là ảnh đã upload qua POST /upload/image.
+  // Ảnh giữ nguyên thì bỏ qua: form Settings luôn gửi lại cả banner/logo đang có (shop demo trong seed dùng ảnh Unsplash).
+  private assertOwnImages(
+    dto: UpdateShopDto,
+    current?: { bannerUrl: string | null; logoUrl: string | null },
+  ) {
     const cloudName = this.config.get<string>('CLOUDINARY_CLOUD_NAME');
     for (const field of ['bannerUrl', 'logoUrl'] as const) {
       const url = dto[field];
-      if (url && !isOwnCloudinaryImage(url, cloudName)) {
+      if (
+        url &&
+        url !== current?.[field] &&
+        !isOwnCloudinaryImage(url, cloudName)
+      ) {
         throw new BadRequestException(
           `${field} must be an image uploaded to MarketUp`,
         );
